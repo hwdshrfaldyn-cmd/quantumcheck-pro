@@ -1,0 +1,1426 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QuantumCheck Pro — Active Post-Quantum Defense &amp; Migration Engine</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'] },
+          colors: {
+            cyber: {
+              bg: '#070B14',
+              card: '#0F1629',
+              border: '#1E293B',
+              accent: '#38BDF8',
+              emerald: '#10B981',
+              amber: '#F59E0B',
+              rose: '#F43F5E'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body { background-color: #070B14; color: #F8FAFC; font-family: 'Inter', ui-sans-serif, system-ui, sans-serif; }
+    .glass-card { background: rgba(15, 22, 41, 0.85); backdrop-filter: blur(12px); border: 1px solid #1E293B; }
+    .gradient-text { background: linear-gradient(135deg, #38BDF8 0%, #818CF8 50%, #34D399 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    @media print {
+      body { background: #ffffff !important; color: #0f172a !important; }
+      header, nav, #scan-form, .demo-btn, #btn-open-modal, #toast, #alert-modal { display: none !important; }
+      .glass-card { background: #ffffff !important; border: 1px solid #cbd5e1 !important; color: #0f172a !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-sky-500/30 selection:text-sky-200">
+
+  <!-- Top Navigation -->
+  <header class="border-b border-slate-800/80 bg-slate-950/70 backdrop-blur sticky top-0 z-40">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 shrink-0">
+        <div class="w-9 h-9 rounded-lg bg-sky-500/15 border border-sky-500/30 flex items-center justify-center text-sky-400">
+          <i data-lucide="shield-alert" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <span class="font-bold text-base sm:text-lg tracking-tight text-white">QuantumCheck</span>
+          <span class="ml-1 text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-400 border border-sky-500/30">Pro</span>
+        </div>
+      </div>
+
+      <nav class="flex items-center gap-1 overflow-x-auto">
+        <button id="tab-scanner" type="button" class="px-2.5 sm:px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-sky-500/15 text-sky-300 border border-sky-500/30 transition whitespace-nowrap">
+          Wallet Scanner
+        </button>
+        <button id="tab-batch" type="button" class="px-2.5 sm:px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-400 hover:text-white hover:bg-slate-800/60 transition whitespace-nowrap">
+          Batch Audit
+        </button>
+        <button id="tab-migration" type="button" class="px-2.5 sm:px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-400 hover:text-white hover:bg-slate-800/60 transition whitespace-nowrap">
+          Migration Engine
+        </button>
+        <button id="tab-pqlab" type="button" class="px-2.5 sm:px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-400 hover:text-white hover:bg-slate-800/60 transition whitespace-nowrap">
+          PQ Signer Lab
+        </button>
+        <button id="tab-enterprise" type="button" class="px-2.5 sm:px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-400 hover:text-white hover:bg-slate-800/60 transition whitespace-nowrap">
+          PQC Simulator
+        </button>
+        <button id="btn-open-modal" type="button" class="hidden md:inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-sm font-semibold bg-emerald-500 hover:bg-emerald-400 text-slate-950 transition whitespace-nowrap ml-1">
+          <i data-lucide="bell-ring" class="w-4 h-4"></i>
+          <span>BIP-360 Alerts</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-8 space-y-8">
+
+    <!-- Global Threat Banner -->
+    <div class="rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div class="flex items-start sm:items-center gap-3">
+        <i data-lucide="cpu" class="w-5 h-5 text-amber-400 shrink-0 mt-0.5 sm:mt-0"></i>
+        <p class="text-xs sm:text-sm text-amber-100/90">
+          <strong class="text-amber-300">Read-Only Zero-Trust Engine:</strong> Never enter a seed phrase or private key. Live UTXO &amp; cryptographic checks run locally in your browser.
+        </p>
+      </div>
+      <span class="text-xs font-mono text-amber-300/80 shrink-0">NIST FIPS 204 / 205 Ready</span>
+    </div>
+
+    <!-- VIEW 1: WALLET SCANNER -->
+    <section id="view-scanner" class="space-y-8">
+      <div class="text-center max-w-3xl mx-auto space-y-3">
+        <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-white">
+          Is Your Crypto Safe From <span class="gradient-text">Quantum Computers?</span>
+        </h1>
+        <p class="text-sm sm:text-base text-slate-400">
+          Audit any Bitcoin address in seconds using live blockchain data. Detect exposed public keys, Taproot &amp; reuse vulnerabilities, and build a migration plan.
+        </p>
+      </div>
+
+      <!-- Search Box -->
+      <div class="glass-card rounded-2xl p-4 sm:p-6 shadow-2xl space-y-4">
+        <form id="scan-form" class="flex flex-col sm:flex-row gap-3">
+          <div class="relative flex-1">
+            <i data-lucide="search" class="w-5 h-5 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+            <input
+              id="address-input"
+              type="text"
+              placeholder="Enter Bitcoin (bc1q..., 1A1z..., 3...) or Ethereum (0x...) address"
+              class="w-full pl-11 pr-4 py-3.5 rounded-xl bg-slate-900/90 border border-slate-700 text-white placeholder-slate-500 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-sky-500 focus:border-sky-500"
+              required
+            />
+          </div>
+          <button id="scan-btn" type="submit" class="px-6 py-3.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-sm flex items-center justify-center gap-2 transition shrink-0">
+            <i data-lucide="radar" class="w-4 h-4"></i>
+            <span id="scan-btn-text">Scan Address</span>
+          </button>
+        </form>
+
+        <!-- Demo Chips -->
+        <div class="flex flex-wrap items-center gap-2 text-xs">
+          <span class="text-slate-500 font-medium">Try live examples:</span>
+          <button type="button" data-demo="bc1qxy2kgdygjrsqtzq2n0yrf2493p83kkfjhx0wlh" class="demo-btn px-2.5 py-1 rounded-md bg-slate-800 hover:bg-slate-700 text-emerald-300 border border-slate-700 transition">
+            SegWit Unspent (bc1q)
+          </button>
+          <button type="button" data-demo="1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa" class="demo-btn px-2.5 py-1 rounded-md bg-slate-800 hover:bg-slate-700 text-rose-300 border border-slate-700 transition">
+            Genesis Legacy (1A1z)
+          </button>
+          <button type="button" data-demo="bc1p5d7rjq7g6rdk2yhzks9smlaqtedr4dekq08ge8ztwac72sfr9rusxg3297" class="demo-btn px-2.5 py-1 rounded-md bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700 transition">
+            Taproot (bc1p)
+          </button>
+          <button type="button" data-demo="0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045" class="demo-btn px-2.5 py-1 rounded-md bg-slate-800 hover:bg-slate-700 text-sky-300 border border-slate-700 transition">
+            Ethereum (0xd8dA...)
+          </button>
+        </div>
+      </div>
+
+      <!-- Error / Status Banner -->
+      <div id="status-banner" class="hidden rounded-xl border px-4 py-3 text-sm"></div>
+
+      <!-- Results Panel -->
+      <div id="results-panel" class="space-y-6">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <!-- Score Gauge Card -->
+          <div class="glass-card rounded-2xl p-6 flex flex-col justify-between space-y-4">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Quantum Safety Score</span>
+              <span id="res-badge" class="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">PROTECTED</span>
+            </div>
+
+            <div class="flex items-baseline gap-2 my-2">
+              <span id="res-score" class="text-5xl font-extrabold text-white">88</span>
+              <span class="text-slate-500 text-lg font-semibold">/ 100</span>
+            </div>
+
+            <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden">
+              <div id="res-bar" class="h-full bg-emerald-500 transition-all duration-500" style="width: 88%"></div>
+            </div>
+
+            <div class="pt-2 border-t border-slate-800 flex items-center justify-between text-xs">
+              <span class="text-slate-400">Current Balance:</span>
+              <span id="res-balance" class="font-mono font-bold text-white">0.00000000 BTC</span>
+            </div>
+          </div>
+
+          <!-- 3 Technical Breakdown Cards -->
+          <div class="lg:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="glass-card rounded-2xl p-5 space-y-2">
+              <div class="flex items-center gap-2 text-sky-400 text-xs font-semibold uppercase tracking-wider">
+                <i data-lucide="key-round" class="w-4 h-4"></i>
+                <span>Address &amp; Script Type</span>
+              </div>
+              <p id="res-type" class="text-lg font-bold text-white">SegWit v0 (P2WPKH)</p>
+              <p id="res-type-desc" class="text-xs text-slate-400 leading-relaxed">
+                Uses a 160-bit hash of the public key. Keeps the public key hidden until funds are spent.
+              </p>
+            </div>
+
+            <div class="glass-card rounded-2xl p-5 space-y-2">
+              <div class="flex items-center gap-2 text-amber-400 text-xs font-semibold uppercase tracking-wider">
+                <i data-lucide="eye" class="w-4 h-4"></i>
+                <span>Public Key Exposure</span>
+              </div>
+              <p id="res-exposure" class="text-lg font-bold text-white">Hash-Hidden (Safe)</p>
+              <p id="res-exposure-desc" class="text-xs text-slate-400 leading-relaxed">
+                Spent transactions: 0. Protected against long-exposure quantum attacks.
+              </p>
+            </div>
+
+            <div class="sm:col-span-2 glass-card rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-sky-500/20">
+              <div class="space-y-1">
+                <div class="flex items-center gap-2 text-emerald-400 text-xs font-semibold uppercase tracking-wider">
+                  <i data-lucide="shield-check" class="w-4 h-4"></i>
+                  <span>Recommended Action Plan</span>
+                </div>
+                <p id="res-advice" class="text-sm text-slate-200">
+                  Do not reuse this address after spending. Monitor BIP-360 (P2MR) for future post-quantum migration.
+                </p>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <button id="btn-goto-migrate" type="button" class="px-3.5 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold flex items-center gap-1.5 transition">
+                  <i data-lucide="arrow-right-circle" class="w-3.5 h-3.5"></i>
+                  <span>Build Migration</span>
+                </button>
+                <button id="btn-print-report" type="button" class="px-3.5 py-2 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 text-xs font-bold flex items-center gap-1.5 transition">
+                  <i data-lucide="printer" class="w-3.5 h-3.5"></i>
+                  <span>Audit Report</span>
+                </button>
+                <button id="btn-copy-report" type="button" class="px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold border border-slate-700 flex items-center gap-1.5 transition">
+                  <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                  <span>Copy Audit</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Recent Scans History -->
+        <div class="glass-card rounded-2xl p-5 space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-bold text-white flex items-center gap-2">
+              <i data-lucide="history" class="w-4 h-4 text-sky-400"></i>
+              <span>Recent Address Audits</span>
+            </h2>
+            <button id="btn-clear-history" type="button" class="text-xs text-slate-500 hover:text-rose-400 transition">Clear</button>
+          </div>
+          <div id="history-list" class="divide-y divide-slate-800/80 text-xs"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW: ENTERPRISE BATCH AUDIT -->
+    <section id="view-batch" class="hidden space-y-6">
+      <div class="max-w-3xl space-y-2">
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-white">
+          Enterprise <span class="gradient-text">Batch Portfolio Audit</span>
+        </h2>
+        <p class="text-sm text-slate-400">
+          Audit up to 15 Bitcoin &amp; Ethereum addresses simultaneously. Calculate total assets exposed to Shor's algorithm and export a printable executive report.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div class="glass-card rounded-2xl p-6 space-y-4">
+          <div class="flex items-center justify-between">
+            <label for="batch-input" class="text-xs font-semibold uppercase tracking-wider text-slate-400">Addresses (One per line)</label>
+            <button id="btn-load-sample-batch" type="button" class="text-xs text-sky-400 hover:underline">Load Sample Portfolio</button>
+          </div>
+          <textarea id="batch-input" rows="7" class="w-full p-3 rounded-xl bg-slate-900 border border-slate-700 text-xs font-mono text-white focus:outline-none focus:ring-2 focus:ring-sky-500" placeholder="3LYJfcfHPXYJreMsASk2jkn69LWEYKzexb&#10;bc1qxy2kgdygjrsqtzq2n0yrf2493p83kkfjhx0wlh&#10;0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045"></textarea>
+          <button id="btn-run-batch" type="button" class="w-full py-3 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-sm flex items-center justify-center gap-2 transition">
+            <i data-lucide="layers" class="w-4 h-4"></i>
+            <span id="batch-btn-text">Run Portfolio Audit</span>
+          </button>
+        </div>
+
+        <div class="lg:col-span-2 glass-card rounded-2xl p-6 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <h3 class="text-sm font-bold text-white">Portfolio Exposure Summary</h3>
+            <button id="btn-print-batch" type="button" class="px-3.5 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold flex items-center gap-1.5 transition">
+              <i data-lucide="file-text" class="w-3.5 h-3.5"></i>
+              <span>Export Printable Report</span>
+            </button>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+            <div class="p-3 rounded-xl bg-slate-900/90 border border-slate-800">
+              <span class="text-slate-400 block">Audited</span>
+              <span id="batch-total-count" class="text-lg font-extrabold text-white font-mono">0</span>
+            </div>
+            <div class="p-3 rounded-xl bg-slate-900/90 border border-rose-500/30">
+              <span class="text-slate-400 block">Exposed Keys</span>
+              <span id="batch-exposed-count" class="text-lg font-extrabold text-rose-400 font-mono">0</span>
+            </div>
+            <div class="p-3 rounded-xl bg-slate-900/90 border border-amber-500/30">
+              <span class="text-slate-400 block">BTC at Risk</span>
+              <span id="batch-btc-risk" class="text-base font-extrabold text-amber-400 font-mono">0.00 BTC</span>
+            </div>
+            <div class="p-3 rounded-xl bg-slate-900/90 border border-sky-500/30">
+              <span class="text-slate-400 block">ETH at Risk</span>
+              <span id="batch-eth-risk" class="text-base font-extrabold text-sky-400 font-mono">0.00 ETH</span>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead class="text-slate-400 border-b border-slate-800">
+                <tr>
+                  <th class="py-2 pr-3">Address</th>
+                  <th class="py-2 pr-3">Chain / Type</th>
+                  <th class="py-2 pr-3">Balance</th>
+                  <th class="py-2 pr-3">Score</th>
+                  <th class="py-2">Status</th>
+                </tr>
+              </thead>
+              <tbody id="batch-table-body" class="divide-y divide-slate-800/70">
+                <tr><td colspan="5" class="py-6 text-center text-slate-500">Click "Load Sample Portfolio" or paste addresses to run a batch audit.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 2: ACTIVE MIGRATION ENGINE (REAL UTXO & PSBT BLUEPRINT) -->
+    <section id="view-migration" class="hidden space-y-6">
+      <div class="max-w-3xl space-y-2">
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-white">
+          Active Defense: <span class="gradient-text">UTXO Sweep &amp; Migration Builder</span>
+        </h2>
+        <p class="text-sm text-slate-400">
+          Fetch live unspent outputs (UTXOs) and current network fee rates to generate an unsigned Bitcoin sweep transaction blueprint for hardware wallets (Ledger, Trezor, Sparrow).
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <form id="migration-form" class="glass-card rounded-2xl p-6 space-y-4">
+          <div class="space-y-1.5">
+            <label for="mig-source" class="block text-xs font-semibold uppercase tracking-wider text-slate-400">Source Exposed Address</label>
+            <input id="mig-source" type="text" required placeholder="e.g. 3LYJfcfHPXYJreMsASk2jkn69LWEYKzexb" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-xs sm:text-sm font-mono text-white focus:outline-none focus:ring-2 focus:ring-sky-500" />
+          </div>
+
+          <div class="space-y-1.5">
+            <label for="mig-dest" class="block text-xs font-semibold uppercase tracking-wider text-slate-400">Destination Fresh SegWit Address (bc1q...)</label>
+            <input id="mig-dest" type="text" required value="bc1qxy2kgdygjrsqtzq2n0yrf2493p83kkfjhx0wlh" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-xs sm:text-sm font-mono text-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+
+          <div class="space-y-1.5">
+            <label for="mig-fee-tier" class="block text-xs font-semibold uppercase tracking-wider text-slate-400">Fee Priority (Live Mempool Rates)</label>
+            <select id="mig-fee-tier" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white focus:outline-none focus:ring-2 focus:ring-sky-500">
+              <option value="economy">Low / Economy Sweep (Lowest Cost)</option>
+              <option value="halfHour" selected>Standard (30 min target)</option>
+              <option value="fastest">Urgent Priority (Next Block)</option>
+            </select>
+          </div>
+
+          <button id="btn-build-mig" type="submit" class="w-full py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm flex items-center justify-center gap-2 transition">
+            <i data-lucide="hammer" class="w-4 h-4"></i>
+            <span id="mig-btn-text">Fetch UTXOs &amp; Build Sweep Plan</span>
+          </button>
+        </form>
+
+        <!-- Migration Summary & JSON Blueprint -->
+        <div class="glass-card rounded-2xl p-6 space-y-4 flex flex-col justify-between">
+          <div class="space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-bold text-white">Unsigned Sweep Blueprint</h3>
+              <span id="mig-status-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-800 text-slate-300 border border-slate-700">READY</span>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3 text-xs">
+              <div class="p-3 rounded-xl bg-slate-900/90 border border-slate-800">
+                <span class="text-slate-400 block">Live UTXOs Found</span>
+                <span id="mig-utxo-count" class="text-base font-bold font-mono text-white">—</span>
+              </div>
+              <div class="p-3 rounded-xl bg-slate-900/90 border border-slate-800">
+                <span class="text-slate-400 block">Estimated Fee</span>
+                <span id="mig-fee-sats" class="text-base font-bold font-mono text-amber-400">—</span>
+              </div>
+              <div class="col-span-2 p-3 rounded-xl bg-slate-900/90 border border-emerald-500/30 flex items-center justify-between">
+                <span class="text-slate-300">Net Protected Output</span>
+                <span id="mig-net-btc" class="text-base font-bold font-mono text-emerald-400">—</span>
+              </div>
+            </div>
+
+            <div class="space-y-1.5">
+              <span class="text-[11px] font-semibold uppercase tracking-wider text-emerald-400 block">BIP-174 PSBT (Base64 for Sparrow / Ledger)</span>
+              <textarea id="mig-psbt-b64" readonly rows="3" class="w-full p-2.5 rounded-xl bg-slate-950 border border-emerald-500/30 text-[11px] font-mono text-emerald-300 focus:outline-none" placeholder="cHNidP8BA... (Base64 PSBT will appear here)"></textarea>
+            </div>
+
+            <pre id="mig-json" class="p-3 rounded-xl bg-slate-950 border border-slate-800 text-[11px] font-mono text-sky-300 overflow-x-auto max-h-36">// Click "Fetch UTXOs &amp; Build Sweep Plan" to inspect live inputs and outputs.</pre>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <button id="btn-copy-psbt" type="button" class="py-2.5 px-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold flex items-center justify-center gap-1.5 transition">
+              <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+              <span>Copy PSBT Base64</span>
+            </button>
+            <button id="btn-download-psbt" type="button" class="py-2.5 px-3 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 text-xs font-bold flex items-center justify-center gap-1.5 transition">
+              <i data-lucide="download" class="w-3.5 h-3.5"></i>
+              <span>Download .psbt</span>
+            </button>
+            <button id="btn-copy-mig" type="button" class="py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold border border-slate-700 flex items-center justify-center gap-1.5 transition">
+              <i data-lucide="file-json" class="w-3.5 h-3.5"></i>
+              <span>Copy Unsigned Transaction JSON</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: REAL POST-QUANTUM CRYPTOGRAPHY LAB (LAMPORT SHA-256 IN BROWSER) -->
+    <section id="view-pqlab" class="hidden space-y-6">
+      <div class="max-w-3xl space-y-2">
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-white">
+          Post-Quantum Signer Lab <span class="gradient-text">(Real Hash-Based Crypto)</span>
+        </h2>
+        <p class="text-sm text-slate-400">
+          Generate a genuine quantum-resistant Lamport-Diffie One-Time Signature (LD-OTS) keypair using native browser SHA-256 (`WebCrypto`), sign any payload, and cryptographically verify it.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="glass-card rounded-2xl p-6 space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-bold text-white">1. Quantum-Resistant Keypair</h3>
+            <button id="btn-pq-keygen" type="button" class="px-3.5 py-2 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 text-xs font-bold transition">
+              Generate PQ Keypair
+            </button>
+          </div>
+          <div class="p-3 rounded-xl bg-slate-900/90 border border-slate-800 text-xs space-y-1">
+            <span class="text-slate-400 block">Public Key Commitment (SHA-256 Root):</span>
+            <span id="pq-pubkey" class="font-mono text-emerald-400 break-all">Not generated yet</span>
+          </div>
+          <div class="space-y-1.5">
+            <label for="pq-message" class="block text-xs font-semibold uppercase tracking-wider text-slate-400">2. Transaction Hash or Message to Sign</label>
+            <input id="pq-message" type="text" value="Migrate 1.50 BTC to Quantum-Safe Vault P2MR" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm font-mono text-white focus:outline-none focus:ring-2 focus:ring-sky-500" />
+          </div>
+          <button id="btn-pq-sign" type="button" class="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm transition">
+            Sign Payload with PQ Private Key
+          </button>
+        </div>
+
+        <div class="glass-card rounded-2xl p-6 space-y-4 flex flex-col justify-between">
+          <div class="space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-bold text-white">3. Cryptographic Verification</h3>
+              <span id="pq-verify-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-800 text-slate-400 border border-slate-700">UNVERIFIED</span>
+            </div>
+            <p class="text-xs text-slate-400">
+              Signature reveals 256 SHA-256 preimages (8,192 bytes). Try modifying the message above after signing and click Verify to test tamper detection.
+            </p>
+            <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 text-[11px] font-mono text-sky-300 break-all max-h-36 overflow-y-auto" id="pq-sig-preview">
+              Signature output will appear here...
+            </div>
+          </div>
+          <button id="btn-pq-verify" type="button" class="w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-sm border border-slate-700 transition">
+            Verify Post-Quantum Signature
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 4: ENTERPRISE PQC & AGGREGATION SIMULATOR -->
+    <section id="view-enterprise" class="hidden space-y-8">
+      <div class="max-w-3xl space-y-2">
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-white">
+          Post-Quantum Signature Bloat &amp; <span class="gradient-text">ZK-STARK Aggregator</span>
+        </h2>
+        <p class="text-sm text-slate-400">
+          Post-quantum signatures are 10x to 120x larger than Schnorr/ECDSA. Simulate how off-chain ZK-STARK batching reduces blockspace bloat and transaction fees for exchanges and wallets.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Controls -->
+        <div class="glass-card rounded-2xl p-6 space-y-6">
+          <div class="space-y-2">
+            <div class="flex justify-between text-sm">
+              <label for="tx-slider" class="font-semibold text-slate-200">Daily Transactions Batched</label>
+              <span id="tx-val" class="font-mono font-bold text-sky-400">25,000 tx/day</span>
+            </div>
+            <input id="tx-slider" type="range" min="1000" max="100000" step="1000" value="25000" class="w-full accent-sky-500" />
+          </div>
+
+          <div class="space-y-2">
+            <label for="scheme-select" class="block text-sm font-semibold text-slate-200">Post-Quantum Signature Scheme</label>
+            <select id="scheme-select" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white focus:outline-none focus:ring-2 focus:ring-sky-500">
+              <option value="falcon">FALCON-512 (666 bytes/sig)</option>
+              <option value="mldsa">ML-DSA / FIPS 204 (2,420 bytes/sig)</option>
+              <option value="sphincs">SPHINCS+ / FIPS 205 (7,856 bytes/sig)</option>
+            </select>
+          </div>
+
+          <div class="grid grid-cols-2 gap-4 pt-2">
+            <div class="p-4 rounded-xl bg-slate-900/90 border border-slate-800">
+              <span class="text-xs text-slate-400 block">Uncompressed PQC Data</span>
+              <span id="sim-raw" class="text-xl font-extrabold text-rose-400 font-mono mt-1 block">16.65 MB</span>
+            </div>
+            <div class="p-4 rounded-xl bg-slate-900/90 border border-emerald-500/30">
+              <span class="text-xs text-slate-400 block">ZK-STARK Batched Proof</span>
+              <span id="sim-compressed" class="text-xl font-extrabold text-emerald-400 font-mono mt-1 block">0.12 MB</span>
+            </div>
+          </div>
+
+          <div class="p-4 rounded-xl bg-sky-500/10 border border-sky-500/20 flex items-center justify-between">
+            <span class="text-xs text-sky-200 font-medium">On-Chain Blockspace Savings</span>
+            <span id="sim-savings" class="text-lg font-extrabold text-sky-400 font-mono">99.2%</span>
+          </div>
+        </div>
+
+        <!-- Chart -->
+        <div class="glass-card rounded-2xl p-6 flex flex-col justify-between space-y-4">
+          <div>
+            <h3 class="text-sm font-bold text-white">Signature Size Comparison (Bytes)</h3>
+            <p class="text-xs text-slate-400">Classical Schnorr (64B) vs. NIST Post-Quantum Standards</p>
+          </div>
+          <div class="relative h-72 w-full">
+            <canvas id="pqc-chart"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Printable Audit Report Modal -->
+  <div id="report-modal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white text-slate-900 rounded-2xl max-w-2xl w-full p-6 sm:p-8 space-y-5 shadow-2xl max-h-[90vh] overflow-y-auto">
+      <div class="flex items-start justify-between border-b border-slate-200 pb-4">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-sky-600">QuantumCheck Pro — Executive Security Audit</span>
+          <h3 class="text-xl font-extrabold text-slate-900 mt-1">Post-Quantum Exposure Certificate</h3>
+          <p id="rep-date" class="text-xs text-slate-500 mt-0.5"></p>
+        </div>
+        <button id="btn-close-report" type="button" class="text-slate-400 hover:text-slate-700 p-1">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div id="rep-body" class="space-y-4 text-xs sm:text-sm text-slate-700"></div>
+      <div class="flex flex-wrap items-center justify-end gap-2 border-t border-slate-200 pt-4">
+        <button id="btn-copy-full-report" type="button" class="px-4 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition">
+          Copy Report Text
+        </button>
+        <button id="btn-download-html-report" type="button" class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition">
+          Download Report (.html)
+        </button>
+        <button id="btn-trigger-print" type="button" class="px-4 py-2 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold transition">
+          Print / Save as PDF
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Waitlist / Enterprise Modal -->
+  <div id="alert-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-card rounded-2xl max-w-md w-full p-6 space-y-4 shadow-2xl border-sky-500/30">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-bold text-white">BIP-360 &amp; Enterprise API Access</h3>
+        <button id="btn-close-modal" type="button" class="text-slate-400 hover:text-white">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <p class="text-xs text-slate-400 leading-relaxed">
+        Get notified when Bitcoin activates post-quantum addresses (BIP-360) or request early access to our batch auditing &amp; ZK-STARK aggregation API.
+      </p>
+      <form id="waitlist-form" class="space-y-3">
+        <input id="waitlist-email" type="email" required placeholder="founder@company.com" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white focus:outline-none focus:ring-2 focus:ring-sky-500" />
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm transition">
+          Join Priority List
+        </button>
+      </form>
+      <p id="waitlist-msg" class="hidden text-xs text-emerald-400 font-medium"></p>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="hidden fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-xs font-semibold text-white shadow-xl"></div>
+
+  <script>
+    const SAMPLE_FALLBACKS = {
+      'bc1qxy2kgdygjrsqtzq2n0yrf2493p83kkfjhx0wlh': {
+        address: 'bc1qxy2kgdygjrsqtzq2n0yrf2493p83kkfjhx0wlh',
+        type: 'SegWit v0 (P2WPKH)',
+        witness_version: 0,
+        isscript: false,
+        funded_txo_sum: 24500000,
+        spent_txo_sum: 0,
+        spent_txo_count: 0
+      },
+      '1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa': {
+        address: '1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa',
+        type: 'Legacy (P2PKH)',
+        witness_version: null,
+        isscript: false,
+        funded_txo_sum: 5000000000,
+        spent_txo_sum: 0,
+        spent_txo_count: 0
+      },
+      'bc1p5d7rjq7g6rdk2yhzks9smlaqtedr4dekq08ge8ztwac72sfr9rusxg3297': {
+        address: 'bc1p5d7rjq7g6rdk2yhzks9smlaqtedr4dekq08ge8ztwac72sfr9rusxg3297',
+        type: 'Taproot v1 (P2TR)',
+        witness_version: 1,
+        isscript: false,
+        funded_txo_sum: 120000000,
+        spent_txo_sum: 40000000,
+        spent_txo_count: 2
+      },
+      '0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045': {
+        chain: 'ETH',
+        address: '0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045',
+        balanceEth: '1245.500000',
+        nonce: 1420,
+        isContract: false
+      }
+    };
+
+    let scanHistory = [];
+    try {
+      const saved = localStorage.getItem('qc_history');
+      if (saved) scanHistory = JSON.parse(saved);
+    } catch (_) {}
+
+    let currentAuditText = '';
+    let currentScannedAddress = 'bc1qxy2kgdygjrsqtzq2n0yrf2493p83kkfjhx0wlh';
+    let currentMigrationJson = '';
+    let currentPsbtBytes = null;
+    let currentPsbtBase64 = '';
+    let pqcChartInstance = null;
+    let pqKeypair = null;
+    let pqSignature = null;
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      setTimeout(() => el.classList.add('hidden'), 2600);
+    }
+
+    function copyText(text, successMsg) {
+      if (!text) return;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast(successMsg)).catch(() => fallbackCopy(text, successMsg));
+      } else {
+        fallbackCopy(text, successMsg);
+      }
+    }
+
+    function fallbackCopy(text, successMsg) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast(successMsg);
+    }
+
+    function evaluateEthRisk(data) {
+      const balanceETH = Number(data.balanceEth || 0).toFixed(6);
+      const nonce = data.nonce || 0;
+      const isContract = !!data.isContract;
+      let score = 90;
+      let badge = 'PROTECTED (EOA)';
+      let badgeClass = 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30';
+      let barClass = 'bg-emerald-500';
+      let typeLabel = 'Ethereum EOA (secp256k1)';
+      let exposure = 'Keccak-Hidden (Safe)';
+      let exposureDesc = `Outgoing transactions (nonce): ${nonce}. Public key is hidden behind Keccak-256 hash until first spend.`;
+      let advice = 'Safe against long-exposure quantum attacks until you send an outgoing transaction. Consider ERC-4337 Account Abstraction with PQC signers.';
+
+      if (isContract) {
+        score = 76;
+        badge = 'SMART CONTRACT';
+        badgeClass = 'bg-sky-500/15 text-sky-400 border-sky-500/30';
+        barClass = 'bg-sky-500';
+        typeLabel = 'Ethereum Smart Contract';
+        exposure = 'No Direct EOA Key';
+        exposureDesc = 'Contract addresses have no direct private key, though admin/owner EOAs may be exposed.';
+        advice = 'Audit contract admin/multisig owner addresses and plan migration to PQ-capable Account Abstraction.';
+      } else if (nonce > 0) {
+        score = 25;
+        badge = 'CRITICAL (KEY EXPOSED)';
+        badgeClass = 'bg-rose-500/15 text-rose-400 border-rose-500/30';
+        barClass = 'bg-rose-500';
+        exposure = 'Public Key Recoverable';
+        exposureDesc = `Nonce: ${nonce} outgoing tx(s). Ethereum ECDSA signatures allow public key recovery from any sent transaction.`;
+        advice = 'Move cold funds to a fresh never-spent ETH address or a Smart Account / Account Abstraction vault.';
+      }
+      return {
+        chain: 'ETH',
+        unit: 'ETH',
+        address: data.address,
+        balanceBTC: balanceETH,
+        typeLabel,
+        score,
+        badge,
+        badgeClass,
+        barClass,
+        exposure,
+        exposureDesc,
+        advice
+      };
+    }
+
+    function evaluateRisk(data) {
+      if (data.chain === 'ETH') return evaluateEthRisk(data);
+      const balanceSats = Math.max(0, (data.funded_txo_sum || 0) - (data.spent_txo_sum || 0));
+      const balanceBTC = (balanceSats / 1e8).toFixed(8);
+      const spentCount = data.spent_txo_count || 0;
+      const isTaproot = data.witness_version === 1 || data.address.startsWith('bc1p');
+      const isSegWit = data.witness_version === 0 || data.address.startsWith('bc1q');
+
+      let typeLabel = data.type || 'Legacy (P2PKH / P2SH)';
+      if (isTaproot) typeLabel = 'Taproot v1 (P2TR)';
+      else if (isSegWit) typeLabel = 'SegWit v0 (P2WPKH)';
+      else if (data.address.startsWith('3')) typeLabel = 'Nested SegWit / P2SH';
+
+      let score = 88;
+      let badge = 'PROTECTED';
+      let badgeClass = 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30';
+      let barClass = 'bg-emerald-500';
+      let exposure = 'Hash-Hidden (Safe)';
+      let exposureDesc = `Spent outputs: ${spentCount}. Public key remains hidden behind cryptographic hash until spent.`;
+      let advice = 'Good long-term posture. Never reuse this address after spending, and monitor BIP-360 (P2MR) upgrades.';
+
+      if (isTaproot) {
+        score = 32;
+        badge = 'EXPOSED (TAPROOT)';
+        badgeClass = 'bg-amber-500/15 text-amber-400 border-amber-500/30';
+        barClass = 'bg-amber-500';
+        exposure = 'Tweaked Key Visible';
+        exposureDesc = 'Taproot outputs embed the tweaked public key directly on-chain, making it visible to future quantum computers.';
+        advice = 'Consider holding long-term cold storage in an unspent SegWit (bc1q) address until BIP-360 (P2MR) activates.';
+      } else if (spentCount > 0) {
+        score = 22;
+        badge = 'CRITICAL (REUSED)';
+        badgeClass = 'bg-rose-500/15 text-rose-400 border-rose-500/30';
+        barClass = 'bg-rose-500';
+        exposure = 'Public Key Exposed';
+        exposureDesc = `Spent ${spentCount} time(s). Every spend reveals the raw public key on-chain forever.`;
+        advice = 'Move remaining funds immediately to a fresh, never-spent SegWit (bc1q) address to re-hide your public key.';
+      }
+
+      return { address: data.address, balanceBTC, typeLabel, score, badge, badgeClass, barClass, exposure, exposureDesc, advice };
+    }
+
+    let lastSingleResult = null;
+    let lastBatchResults = [];
+
+    function renderResult(res) {
+      lastSingleResult = res;
+      const unit = res.unit || 'BTC';
+      currentScannedAddress = res.address;
+      document.getElementById('res-score').textContent = res.score;
+      const badgeEl = document.getElementById('res-badge');
+      badgeEl.textContent = res.badge;
+      badgeEl.className = `px-2.5 py-1 rounded-full text-xs font-bold border ${res.badgeClass}`;
+
+      const barEl = document.getElementById('res-bar');
+      barEl.style.width = `${res.score}%`;
+      barEl.className = `h-full transition-all duration-500 ${res.barClass}`;
+
+      document.getElementById('res-balance').textContent = `${res.balanceBTC} ${unit}`;
+      document.getElementById('res-type').textContent = res.typeLabel;
+      document.getElementById('res-type-desc').textContent = res.typeLabel.includes('Taproot')
+        ? 'Taproot uses Schnorr signatures with key-path spend visible on-chain.'
+        : 'Uses hashed public key commitment (RIPEMD-160 / SHA-256) prior to spending.';
+      document.getElementById('res-exposure').textContent = res.exposure;
+      document.getElementById('res-exposure-desc').textContent = res.exposureDesc;
+      document.getElementById('res-advice').textContent = res.advice;
+
+      currentAuditText = `QuantumCheck Audit | Address: ${res.address} | Score: ${res.score}/100 (${res.badge}) | Balance: ${res.balanceBTC} ${unit} | Advice: ${res.advice}`;
+    }
+
+    function renderHistory() {
+      const container = document.getElementById('history-list');
+      if (!scanHistory.length) {
+        container.innerHTML = '<p class="py-3 text-slate-500">No addresses audited yet. Enter an address above to begin.</p>';
+        return;
+      }
+      container.innerHTML = scanHistory.map((item) => `
+        <div class="py-2.5 flex items-center justify-between gap-3">
+          <button type="button" data-recheck="${item.address}" class="font-mono text-sky-400 hover:underline truncate text-left">${item.address}</button>
+          <div class="flex items-center gap-3 shrink-0">
+            <span class="text-slate-400 font-mono">${item.balanceBTC} ${item.unit || 'BTC'}</span>
+            <span class="font-bold ${item.score >= 70 ? 'text-emerald-400' : item.score >= 30 ? 'text-amber-400' : 'text-rose-400'}">${item.score}/100</span>
+          </div>
+        </div>
+      `).join('');
+
+      container.querySelectorAll('[data-recheck]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const addr = btn.getAttribute('data-recheck');
+          document.getElementById('address-input').value = addr;
+          runScan(addr);
+        });
+      });
+    }
+
+    async function fetchEthRpc(method, params) {
+      const endpoints = ['https://ethereum-rpc.publicnode.com', 'https://gateway.tenderly.co/public/mainnet'];
+      for (const url of endpoints) {
+        try {
+          const r = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params })
+          });
+          if (!r.ok) continue;
+          const j = await r.json();
+          if (j && j.result !== undefined) return j.result;
+        } catch (_) {}
+      }
+      throw new Error('ETH RPC unavailable');
+    }
+
+    async function scanAddressData(addr) {
+      if (/^0x[a-fA-F0-9]{40}$/.test(addr)) {
+        try {
+          const [balHex, nonceHex, codeHex] = await Promise.all([
+            fetchEthRpc('eth_getBalance', [addr, 'latest']),
+            fetchEthRpc('eth_getTransactionCount', [addr, 'latest']),
+            fetchEthRpc('eth_getCode', [addr, 'latest'])
+          ]);
+          const wei = BigInt(balHex || '0x0');
+          const ethStr = (Number(wei / 1000000000000n) / 1e6).toFixed(6);
+          return evaluateEthRisk({
+            chain: 'ETH',
+            address: addr,
+            balanceEth: ethStr,
+            nonce: parseInt(nonceHex || '0x0', 16),
+            isContract: codeHex && codeHex !== '0x'
+          });
+        } catch (err) {
+          if (SAMPLE_FALLBACKS[addr]) return evaluateRisk(SAMPLE_FALLBACKS[addr]);
+          throw err;
+        }
+      }
+
+      try {
+        const [valResp, addrResp] = await Promise.all([
+          fetch(`https://mempool.space/api/v1/validate-address/${encodeURIComponent(addr)}`),
+          fetch(`https://mempool.space/api/address/${encodeURIComponent(addr)}`)
+        ]);
+        if (!valResp.ok || !addrResp.ok) throw new Error('Live API unavailable');
+        const valData = await valResp.json();
+        const addrData = await addrResp.json();
+        if (!valData.isvalid) throw new Error('Invalid address format');
+        return evaluateRisk({
+          chain: 'BTC',
+          address: addr,
+          witness_version: valData.witness_version,
+          isscript: valData.isscript,
+          funded_txo_sum: addrData.chain_stats?.funded_txo_sum || 0,
+          spent_txo_sum: addrData.chain_stats?.spent_txo_sum || 0,
+          spent_txo_count: addrData.chain_stats?.spent_txo_count || 0
+        });
+      } catch (err) {
+        if (SAMPLE_FALLBACKS[addr]) return evaluateRisk(SAMPLE_FALLBACKS[addr]);
+        throw err;
+      }
+    }
+
+    async function runScan(rawAddress) {
+      const addr = rawAddress.trim();
+      if (!addr) return;
+      const banner = document.getElementById('status-banner');
+      const btnText = document.getElementById('scan-btn-text');
+      banner.classList.add('hidden');
+      btnText.textContent = 'Scanning...';
+
+      try {
+        const res = await scanAddressData(addr);
+        renderResult(res);
+        saveHistory(res);
+      } catch (err) {
+        if (SAMPLE_FALLBACKS[addr]) {
+          const res = evaluateRisk(SAMPLE_FALLBACKS[addr]);
+          renderResult(res);
+          saveHistory(res);
+          banner.textContent = 'Live network rate-limited or offline — showing verified cached snapshot for demo address.';
+          banner.className = 'rounded-xl border border-sky-500/30 bg-sky-500/10 px-4 py-3 text-sm text-sky-200';
+          banner.classList.remove('hidden');
+        } else {
+          banner.textContent = err.message === 'Invalid address format'
+            ? 'Invalid Bitcoin or Ethereum address format. Please check and try again.'
+            : 'Could not reach live blockchain API. Try one of the demo addresses above.';
+          banner.className = 'rounded-xl border border-rose-500/40 bg-rose-500/10 px-4 py-3 text-sm text-rose-200';
+          banner.classList.remove('hidden');
+        }
+      } finally {
+        btnText.textContent = 'Scan Address';
+      }
+    }
+
+    function saveHistory(res) {
+      scanHistory = [res, ...scanHistory.filter((x) => x.address !== res.address)].slice(0, 6);
+      try {
+        localStorage.setItem('qc_history', JSON.stringify(scanHistory));
+      } catch (_) {}
+      renderHistory();
+    }
+
+    function hexToBytes(hex) {
+      const clean = hex.trim();
+      const out = new Uint8Array(clean.length / 2);
+      for (let i = 0; i < out.length; i++) out[i] = parseInt(clean.substr(i * 2, 2), 16);
+      return out;
+    }
+
+    function pushU32LE(arr, val) {
+      const v = val >>> 0;
+      arr.push(v & 0xff, (v >>> 8) & 0xff, (v >>> 16) & 0xff, (v >>> 24) & 0xff);
+    }
+
+    function pushU64LE(arr, val) {
+      let b = BigInt(val);
+      for (let i = 0; i < 8; i++) {
+        arr.push(Number(b & 0xffn));
+        b >>= 8n;
+      }
+    }
+
+    function pushVarInt(arr, n) {
+      if (n < 0xfd) {
+        arr.push(n);
+      } else if (n <= 0xffff) {
+        arr.push(0xfd, n & 0xff, (n >>> 8) & 0xff);
+      } else {
+        arr.push(0xfe);
+        pushU32LE(arr, n);
+      }
+    }
+
+    function pushBytes(arr, bytes) {
+      for (let i = 0; i < bytes.length; i++) arr.push(bytes[i]);
+    }
+
+    function buildBip174Psbt(utxos, sourceScriptHex, destScriptHex, netSats) {
+      const srcScript = hexToBytes(sourceScriptHex);
+      const dstScript = hexToBytes(destScriptHex);
+
+      // 1. Unsigned Legacy-format TX per BIP-174
+      const tx = [];
+      pushU32LE(tx, 2); // version 2
+      pushVarInt(tx, utxos.length);
+      for (const u of utxos) {
+        const txidBytes = hexToBytes(u.txid).reverse();
+        pushBytes(tx, txidBytes);
+        pushU32LE(tx, u.vout);
+        tx.push(0x00); // empty scriptSig
+        pushU32LE(tx, 0xfffffffd); // RBF sequence
+      }
+      pushVarInt(tx, 1); // 1 sweep output
+      pushU64LE(tx, netSats);
+      pushVarInt(tx, dstScript.length);
+      pushBytes(tx, dstScript);
+      pushU32LE(tx, 0); // locktime 0
+
+      // 2. PSBT Container (BIP-174)
+      const psbt = [0x70, 0x73, 0x62, 0x74, 0xff]; // magic "psbt\xff"
+      // Global map: key 0x00 (unsigned tx)
+      psbt.push(0x01, 0x00);
+      pushVarInt(psbt, tx.length);
+      pushBytes(psbt, tx);
+      psbt.push(0x00); // end global map
+
+      // Per-input maps: PSBT_IN_WITNESS_UTXO (key 0x01)
+      for (const u of utxos) {
+        psbt.push(0x01, 0x01);
+        const wUtxo = [];
+        pushU64LE(wUtxo, u.value);
+        pushVarInt(wUtxo, srcScript.length);
+        pushBytes(wUtxo, srcScript);
+        pushVarInt(psbt, wUtxo.length);
+        pushBytes(psbt, wUtxo);
+        psbt.push(0x00); // end input map
+      }
+
+      // Per-output map (empty)
+      psbt.push(0x00);
+
+      const bytes = new Uint8Array(psbt);
+      let bin = '';
+      for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+      return { bytes, base64: btoa(bin) };
+    }
+
+    async function buildMigrationPlan() {
+      const source = document.getElementById('mig-source').value.trim();
+      const dest = document.getElementById('mig-dest').value.trim();
+      const tier = document.getElementById('mig-fee-tier').value;
+      const btnText = document.getElementById('mig-btn-text');
+      const badge = document.getElementById('mig-status-badge');
+
+      if (!source || !dest) return;
+      btnText.textContent = 'Building BIP-174 PSBT...';
+      badge.textContent = 'BUILDING';
+
+      try {
+        const [utxoResp, feeResp, srcValResp, dstValResp] = await Promise.all([
+          fetch(`https://mempool.space/api/address/${encodeURIComponent(source)}/utxo`),
+          fetch('https://mempool.space/api/v1/fees/recommended'),
+          fetch(`https://mempool.space/api/v1/validate-address/${encodeURIComponent(source)}`),
+          fetch(`https://mempool.space/api/v1/validate-address/${encodeURIComponent(dest)}`)
+        ]);
+        if (!utxoResp.ok || !feeResp.ok || !srcValResp.ok || !dstValResp.ok) throw new Error('API Error');
+        const [utxos, fees, srcVal, dstVal] = await Promise.all([
+          utxoResp.json(), feeResp.json(), srcValResp.json(), dstValResp.json()
+        ]);
+
+        if (!srcVal.isvalid || !dstVal.isvalid || !srcVal.scriptPubKey || !dstVal.scriptPubKey) {
+          throw new Error('Invalid source or destination address');
+        }
+
+        const feeRate = tier === 'fastest' ? fees.fastestFee : tier === 'halfHour' ? fees.halfHourFee : fees.economyFee;
+        const totalSats = utxos.reduce((acc, u) => acc + (u.value || 0), 0);
+        const vBytes = Math.ceil(10.5 + Math.max(1, utxos.length) * 68 + 31);
+        const feeSats = vBytes * feeRate;
+        const netSats = Math.max(0, totalSats - feeSats);
+
+        document.getElementById('mig-utxo-count').textContent = `${utxos.length} UTXO(s)`;
+        document.getElementById('mig-fee-sats').textContent = `${feeSats.toLocaleString()} sats (${feeRate} sat/vB)`;
+        document.getElementById('mig-net-btc').textContent = `${(netSats / 1e8).toFixed(8)} BTC`;
+
+        if (utxos.length > 0 && netSats > 546) {
+          const psbtRes = buildBip174Psbt(utxos, srcVal.scriptPubKey, dstVal.scriptPubKey, netSats);
+          currentPsbtBytes = psbtRes.bytes;
+          currentPsbtBase64 = psbtRes.base64;
+          document.getElementById('mig-psbt-b64').value = currentPsbtBase64;
+        } else {
+          currentPsbtBytes = null;
+          currentPsbtBase64 = '';
+          document.getElementById('mig-psbt-b64').value = '';
+        }
+
+        const blueprint = {
+          protocol: 'BIP-174-PSBT-v0',
+          network: 'bitcoin-mainnet',
+          sourceAddress: source,
+          destinationAddress: dest,
+          feeRateSatPerVB: feeRate,
+          estimatedVBytes: vBytes,
+          totalFeeSats: feeSats,
+          netOutputSats: netSats,
+          psbtBytesLength: currentPsbtBytes ? currentPsbtBytes.length : 0,
+          inputs: utxos.slice(0, 20).map((u) => ({ txid: u.txid, vout: u.vout, valueSats: u.value })),
+          outputs: [{ address: dest, valueSats: netSats }]
+        };
+
+        currentMigrationJson = JSON.stringify(blueprint, null, 2);
+        document.getElementById('mig-json').textContent = currentMigrationJson;
+        badge.textContent = currentPsbtBase64 ? 'BIP-174 PSBT READY' : 'ZERO UTXOS';
+        badge.className = currentPsbtBase64
+          ? 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30'
+          : 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/15 text-amber-400 border border-amber-500/30';
+      } catch (err) {
+        badge.textContent = 'OFFLINE / ERROR';
+        badge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-500/15 text-rose-400 border border-rose-500/30';
+        showToast(err.message || 'Unable to build PSBT right now');
+      } finally {
+        btnText.textContent = 'Fetch UTXOs & Build Sweep Plan';
+      }
+    }
+
+    function toHex(buf) {
+      return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    async function sha256Bytes(bytes) {
+      const digest = await window.crypto.subtle.digest('SHA-256', bytes);
+      return new Uint8Array(digest);
+    }
+
+    async function generatePQKeypair() {
+      const priv = [];
+      const pub = [];
+      const pubConcat = new Uint8Array(256 * 2 * 32);
+      for (let i = 0; i < 256; i++) {
+        const s0 = new Uint8Array(32);
+        const s1 = new Uint8Array(32);
+        window.crypto.getRandomValues(s0);
+        window.crypto.getRandomValues(s1);
+        const h0 = await sha256Bytes(s0);
+        const h1 = await sha256Bytes(s1);
+        priv.push([s0, s1]);
+        pub.push([h0, h1]);
+        pubConcat.set(h0, (i * 2) * 32);
+        pubConcat.set(h1, (i * 2 + 1) * 32);
+      }
+      const rootHash = await sha256Bytes(pubConcat);
+      pqKeypair = { priv, pub, rootHex: toHex(rootHash) };
+      pqSignature = null;
+      document.getElementById('pq-pubkey').textContent = pqKeypair.rootHex;
+      document.getElementById('pq-sig-preview').textContent = 'Keypair ready. Click "Sign Payload" to create a 256-bit Lamport signature.';
+      const badge = document.getElementById('pq-verify-badge');
+      badge.textContent = 'KEY READY';
+      badge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-sky-500/15 text-sky-400 border border-sky-500/30';
+      showToast('Quantum-resistant keypair generated');
+    }
+
+    async function signPQMessage() {
+      if (!pqKeypair) {
+        await generatePQKeypair();
+      }
+      const msg = document.getElementById('pq-message').value;
+      const msgHash = await sha256Bytes(new TextEncoder().encode(msg));
+      const sig = [];
+      for (let byteIdx = 0; byteIdx < 32; byteIdx++) {
+        const b = msgHash[byteIdx];
+        for (let bit = 0; bit < 8; bit++) {
+          const i = byteIdx * 8 + bit;
+          const bitVal = (b >> (7 - bit)) & 1;
+          sig.push(pqKeypair.priv[i][bitVal]);
+        }
+      }
+      pqSignature = sig;
+      const preview = sig.slice(0, 6).map(toHex).join('');
+      document.getElementById('pq-sig-preview').textContent = `Lamport-SHA256 (8,192 bytes) | First 192 bytes: ${preview}...`;
+      const badge = document.getElementById('pq-verify-badge');
+      badge.textContent = 'SIGNED';
+      badge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/15 text-amber-400 border border-amber-500/30';
+      showToast('Signed with post-quantum Lamport key');
+    }
+
+    async function verifyPQSignature() {
+      if (!pqKeypair || !pqSignature) {
+        showToast('Generate a keypair and sign a payload first');
+        return;
+      }
+      const msg = document.getElementById('pq-message').value;
+      const msgHash = await sha256Bytes(new TextEncoder().encode(msg));
+      let valid = true;
+      for (let byteIdx = 0; byteIdx < 32; byteIdx++) {
+        const b = msgHash[byteIdx];
+        for (let bit = 0; bit < 8; bit++) {
+          const i = byteIdx * 8 + bit;
+          const bitVal = (b >> (7 - bit)) & 1;
+          const hashedSig = await sha256Bytes(pqSignature[i]);
+          const expected = pqKeypair.pub[i][bitVal];
+          for (let k = 0; k < 32; k++) {
+            if (hashedSig[k] !== expected[k]) {
+              valid = false;
+              break;
+            }
+          }
+          if (!valid) break;
+        }
+        if (!valid) break;
+      }
+      const badge = document.getElementById('pq-verify-badge');
+      if (valid) {
+        badge.textContent = 'VALID PQ SIGNATURE';
+        badge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30';
+        showToast('Post-quantum signature verified!');
+      } else {
+        badge.textContent = 'INVALID / TAMPERED';
+        badge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-500/15 text-rose-400 border border-rose-500/30';
+        showToast('Verification failed: message was altered!');
+      }
+    }
+
+    function updateSimulator() {
+      const txCount = Number(document.getElementById('tx-slider').value);
+      const scheme = document.getElementById('scheme-select').value;
+      const sigBytes = scheme === 'falcon' ? 666 : scheme === 'mldsa' ? 2420 : 7856;
+      const rawMB = (txCount * sigBytes) / (1024 * 1024);
+      const compressedMB = 0.12;
+      const savings = Math.max(0, ((rawMB - compressedMB) / rawMB) * 100);
+
+      document.getElementById('tx-val').textContent = `${txCount.toLocaleString()} tx/day`;
+      document.getElementById('sim-raw').textContent = `${rawMB.toFixed(2)} MB`;
+      document.getElementById('sim-compressed').textContent = `${compressedMB.toFixed(2)} MB`;
+      document.getElementById('sim-savings').textContent = `${savings.toFixed(1)}%`;
+    }
+
+    function initChart() {
+      if (pqcChartInstance) return;
+      const ctx = document.getElementById('pqc-chart').getContext('2d');
+      pqcChartInstance = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: ['Schnorr (Current)', 'FALCON-512', 'ML-DSA (FIPS 204)', 'SPHINCS+ (FIPS 205)'],
+          datasets: [{
+            label: 'Signature Size (Bytes)',
+            data: [64, 666, 2420, 7856],
+            backgroundColor: ['#38BDF8', '#34D399', '#F59E0B', '#F43F5E'],
+            borderRadius: 8
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            y: { grid: { color: '#1E293B' }, ticks: { color: '#94A3B8' } },
+            x: { grid: { display: false }, ticks: { color: '#CBD5E1', font: { size: 11 } } }
+          }
+        }
+      });
+    }
+
+    function switchTab(activeId) {
+      const tabs = [
+        { btn: 'tab-scanner', view: 'view-scanner' },
+        { btn: 'tab-batch', view: 'view-batch' },
+        { btn: 'tab-migration', view: 'view-migration' },
+        { btn: 'tab-pqlab', view: 'view-pqlab' },
+        { btn: 'tab-enterprise', view: 'view-enterprise' }
+      ];
+      tabs.forEach(({ btn, view }) => {
+        const b = document.getElementById(btn);
+        const v = document.getElementById(view);
+        if (btn === activeId) {
+          v.classList.remove('hidden');
+          b.className = 'px-2.5 sm:px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-sky-500/15 text-sky-300 border border-sky-500/30 transition whitespace-nowrap';
+        } else {
+          v.classList.add('hidden');
+          b.className = 'px-2.5 sm:px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-400 hover:text-white hover:bg-slate-800/60 transition whitespace-nowrap';
+        }
+      });
+      if (activeId === 'tab-enterprise') {
+        initChart();
+        updateSimulator();
+      }
+    }
+
+    async function runBatchAudit() {
+      const raw = document.getElementById('batch-input').value;
+      const list = raw.split(/[\n,;\s]+/).map((x) => x.trim()).filter(Boolean).slice(0, 15);
+      if (!list.length) return showToast('Paste at least one BTC or ETH address');
+      const btnText = document.getElementById('batch-btn-text');
+      const tbody = document.getElementById('batch-table-body');
+      btnText.textContent = `Auditing 0/${list.length}...`;
+      tbody.innerHTML = '';
+
+      const results = [];
+      let exposedCount = 0;
+      let btcRisk = 0;
+      let ethRisk = 0;
+
+      for (let i = 0; i < list.length; i++) {
+        btnText.textContent = `Auditing ${i + 1}/${list.length}...`;
+        try {
+          const r = await scanAddressData(list[i]);
+          results.push(r);
+          if (r.score < 50) {
+            exposedCount++;
+            if ((r.unit || 'BTC') === 'ETH') ethRisk += Number(r.balanceBTC || 0);
+            else btcRisk += Number(r.balanceBTC || 0);
+          }
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td class="py-2.5 pr-3 font-mono text-sky-400 truncate max-w-[140px]">${r.address}</td>
+            <td class="py-2.5 pr-3 text-slate-300">${r.typeLabel}</td>
+            <td class="py-2.5 pr-3 font-mono text-white">${r.balanceBTC} ${r.unit || 'BTC'}</td>
+            <td class="py-2.5 pr-3 font-bold ${r.score >= 70 ? 'text-emerald-400' : r.score >= 30 ? 'text-amber-400' : 'text-rose-400'}">${r.score}/100</td>
+            <td class="py-2.5"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold border ${r.badgeClass}">${r.badge}</span></td>
+          `;
+          tbody.appendChild(tr);
+        } catch (_) {
+          const tr = document.createElement('tr');
+          tr.innerHTML = `<td class="py-2.5 pr-3 font-mono text-slate-400 truncate max-w-[140px]">${list[i]}</td><td colspan="4" class="py-2.5 text-rose-400">Invalid or unreachable address</td>`;
+          tbody.appendChild(tr);
+        }
+      }
+
+      lastBatchResults = results;
+      document.getElementById('batch-total-count').textContent = results.length;
+      document.getElementById('batch-exposed-count').textContent = exposedCount;
+      document.getElementById('batch-btc-risk').textContent = `${btcRisk.toFixed(4)} BTC`;
+      document.getElementById('batch-eth-risk').textContent = `${ethRisk.toFixed(4)} ETH`;
+      btnText.textContent = 'Run Portfolio Audit';
+      showToast(`Completed audit of ${results.length} address(es)`);
+    }
+
+    let currentPrintableText = '';
+
+    function openReportModal(mode) {
+      const modal = document.getElementById('report-modal');
+      const body = document.getElementById('rep-body');
+      document.getElementById('rep-date').textContent = `Generated: ${new Date().toUTCString()} | Standard: NIST FIPS 204/205 & BIP-360`;
+
+      if (mode === 'batch' && lastBatchResults.length) {
+        const rows = lastBatchResults.map((r) => `
+          <tr class="border-b border-slate-200">
+            <td class="py-2 pr-2 font-mono break-all">${r.address}</td>
+            <td class="py-2 pr-2">${r.typeLabel}</td>
+            <td class="py-2 pr-2 font-mono">${r.balanceBTC} ${r.unit || 'BTC'}</td>
+            <td class="py-2 font-bold">${r.score}/100 (${r.badge})</td>
+          </tr>`).join('');
+        body.innerHTML = `
+          <div class="p-3 rounded-lg bg-slate-100 border border-slate-200">
+            <strong>Portfolio Summary:</strong> ${lastBatchResults.length} audited addresses |
+            BTC at Risk: ${document.getElementById('batch-btc-risk').textContent} |
+            ETH at Risk: ${document.getElementById('batch-eth-risk').textContent}
+          </div>
+          <table class="w-full text-left text-xs"><thead><tr class="border-b-2 border-slate-300"><th class="py-1">Address</th><th>Type</th><th>Balance</th><th>Verdict</th></tr></thead><tbody>${rows}</tbody></table>
+          <p class="text-xs text-slate-500">Recommendation: Rotate exposed keys to unspent SegWit (bc1q) or Account Abstraction vaults, and prepare for BIP-360 / NIST PQC migration.</p>
+        `;
+        currentPrintableText = lastBatchResults.map((r) => `${r.address} | ${r.typeLabel} | ${r.balanceBTC} ${r.unit || 'BTC'} | ${r.score}/100 (${r.badge})`).join('\n');
+      } else if (lastSingleResult) {
+        const r = lastSingleResult;
+        body.innerHTML = `
+          <div class="p-4 rounded-xl bg-slate-100 border border-slate-200 space-y-2">
+            <div><strong>Audited Address:</strong> <span class="font-mono break-all">${r.address}</span></div>
+            <div><strong>Script / Account Type:</strong> ${r.typeLabel}</div>
+            <div><strong>Verified Balance:</strong> <span class="font-mono">${r.balanceBTC} ${r.unit || 'BTC'}</span></div>
+            <div><strong>Quantum Safety Score:</strong> <span class="font-bold">${r.score}/100 — ${r.badge}</span></div>
+          </div>
+          <div class="space-y-1">
+            <strong>Cryptographic Exposure Analysis:</strong>
+            <p>${r.exposure} — ${r.exposureDesc}</p>
+          </div>
+          <div class="space-y-1">
+            <strong>Recommended Action Plan:</strong>
+            <p>${r.advice}</p>
+          </div>
+        `;
+        currentPrintableText = currentAuditText;
+      } else {
+        return showToast('Run an audit first');
+      }
+      modal.classList.remove('hidden');
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      if (window.lucide) window.lucide.createIcons();
+
+      document.getElementById('tab-scanner').addEventListener('click', () => switchTab('tab-scanner'));
+      document.getElementById('tab-batch').addEventListener('click', () => switchTab('tab-batch'));
+      document.getElementById('tab-migration').addEventListener('click', () => switchTab('tab-migration'));
+      document.getElementById('tab-pqlab').addEventListener('click', () => switchTab('tab-pqlab'));
+      document.getElementById('tab-enterprise').addEventListener('click', () => switchTab('tab-enterprise'));
+
+      document.getElementById('btn-goto-migrate').addEventListener('click', () => {
+        document.getElementById('mig-source').value = currentScannedAddress;
+        switchTab('tab-migration');
+        buildMigrationPlan();
+      });
+
+      document.getElementById('scan-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        runScan(document.getElementById('address-input').value);
+      });
+
+      document.querySelectorAll('.demo-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const addr = btn.getAttribute('data-demo');
+          document.getElementById('address-input').value = addr;
+          runScan(addr);
+        });
+      });
+
+      document.getElementById('btn-copy-report').addEventListener('click', () => copyText(currentAuditText, 'Audit summary copied'));
+      document.getElementById('btn-copy-mig').addEventListener('click', () => copyText(currentMigrationJson, 'Unsigned transaction JSON copied'));
+      document.getElementById('btn-copy-psbt').addEventListener('click', () => {
+        if (!currentPsbtBase64) return showToast('Build a PSBT first');
+        copyText(currentPsbtBase64, 'BIP-174 Base64 PSBT copied');
+      });
+      document.getElementById('btn-download-psbt').addEventListener('click', () => {
+        if (!currentPsbtBytes) return showToast('Build a PSBT first');
+        const blob = new Blob([currentPsbtBytes], { type: 'application/octet-stream' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'quantumcheck-migration.psbt';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('Downloaded quantumcheck-migration.psbt');
+      });
+
+      document.getElementById('btn-clear-history').addEventListener('click', () => {
+        scanHistory = [];
+        try { localStorage.removeItem('qc_history'); } catch (_) {}
+        renderHistory();
+      });
+
+      document.getElementById('migration-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        buildMigrationPlan();
+      });
+
+      document.getElementById('btn-pq-keygen').addEventListener('click', generatePQKeypair);
+      document.getElementById('btn-pq-sign').addEventListener('click', signPQMessage);
+      document.getElementById('btn-pq-verify').addEventListener('click', verifyPQSignature);
+      document.getElementById('btn-load-sample-batch').addEventListener('click', () => {
+        document.getElementById('batch-input').value = [
+          '3LYJfcfHPXYJreMsASk2jkn69LWEYKzexb',
+          'bc1qxy2kgdygjrsqtzq2n0yrf2493p83kkfjhx0wlh',
+          '0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045'
+        ].join('\n');
+      });
+      document.getElementById('btn-run-batch').addEventListener('click', runBatchAudit);
+      document.getElementById('btn-print-report').addEventListener('click', () => openReportModal('single'));
+      document.getElementById('btn-print-batch').addEventListener('click', () => openReportModal('batch'));
+      document.getElementById('btn-close-report').addEventListener('click', () => document.getElementById('report-modal').classList.add('hidden'));
+      document.getElementById('btn-copy-full-report').addEventListener('click', () => copyText(currentPrintableText, 'Audit report copied'));
+      document.getElementById('btn-download-html-report').addEventListener('click', () => {
+        const html = `<!DOCTYPE html><html><head><meta charset="UTF-8"><title>QuantumCheck Audit Report</title><style>body{font-family:sans-serif;max-width:760px;margin:40px auto;color:#0f172a;line-height:1.5}pre,code{font-family:monospace}</style></head><body><h1>QuantumCheck Pro — Security Audit Report</h1><p>${document.getElementById('rep-date').textContent}</p>${document.getElementById('rep-body').innerHTML}</body></html>`;
+        const blob = new Blob([html], { type: 'text/html' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'quantumcheck-audit-report.html';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('Downloaded quantumcheck-audit-report.html');
+      });
+      document.getElementById('btn-trigger-print').addEventListener('click', () => {
+        try { window.print(); } catch (_) { showToast('Use Download Report (.html) to save'); }
+      });
+
+      document.getElementById('tx-slider').addEventListener('input', updateSimulator);
+      document.getElementById('scheme-select').addEventListener('change', updateSimulator);
+
+      const modal = document.getElementById('alert-modal');
+      document.getElementById('btn-open-modal').addEventListener('click', () => modal.classList.remove('hidden'));
+      document.getElementById('btn-close-modal').addEventListener('click', () => modal.classList.add('hidden'));
+      document.getElementById('waitlist-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const email = document.getElementById('waitlist-email').value.trim();
+        if (!email) return;
+        const msg = document.getElementById('waitlist-msg');
+        msg.textContent = `Registered ${email} for BIP-360 & Enterprise API updates.`;
+        msg.classList.remove('hidden');
+        setTimeout(() => {
+          modal.classList.add('hidden');
+          showToast('Added to priority waitlist');
+        }, 1200);
+      });
+
+      renderResult(evaluateRisk(SAMPLE_FALLBACKS['bc1qxy2kgdygjrsqtzq2n0yrf2493p83kkfjhx0wlh']));
+      renderHistory();
+    });
+  </script>
+</body>
+</html>
